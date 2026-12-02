@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turystyka w Polsce 1975–2025</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root { --bg:#eef3f7; --card:#ffffff; --text:#1d2b3a; --muted:#5a6b7d; --accent:#c8302f; --accent2:#3a6ea5; --navy:#1d3b5c; --sea:#3a8fb7; --paper:#f4ead2; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Georgia, "Times New Roman", system-ui, sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+  header { background-color:var(--navy); background-image:url("data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice"%3E%3Cpath d="M70,120 L110,80 L170,62 L230,56 L300,50 L360,48 L420,62 L470,88 L520,130 L545,190 L530,250 L495,300 L440,330 L380,352 L320,362 L260,350 L200,318 L140,286 L96,236 L72,186 Z" fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.35)" stroke-width="3"/%3E%3Cpath d="M80,120 L160,160 L210,250 L300,330 L340,200 L230,60" fill="none" stroke="%23f4b860" stroke-width="5" stroke-dasharray="14 10" stroke-linecap="round"/%3E%3Ccircle cx="80" cy="120" r="6" fill="%23fff" stroke="%231d3b5c" stroke-width="3"/%3E%3Ccircle cx="160" cy="160" r="6" fill="%23fff" stroke="%231d3b5c" stroke-width="3"/%3E%3Ccircle cx="210" cy="250" r="6" fill="%23fff" stroke="%231d3b5c" stroke-width="3"/%3E%3Ccircle cx="300" cy="330" r="6" fill="%23fff" stroke="%231d3b5c" stroke-width="3"/%3E%3Ccircle cx="340" cy="200" r="6" fill="%23fff" stroke="%231d3b5c" stroke-width="3"/%3E%3Ccircle cx="230" cy="60" r="6" fill="%23fff" stroke="%231d3b5c" stroke-width="3"/%3E%3C/svg%3E"); background-size:cover; background-position:center; color:#fff; padding:36px 20px 30px; text-align:center; position:relative; }
+    header h1 { margin:0 0 6px; font-size:2.3rem; font-weight:700; letter-spacing:.02em; color:#fff; text-shadow:0 2px 8px rgba(0,0,0,.35); }
+  header p { margin:0; font-size:1.05rem; font-style:italic; color:#cfe3f0; }
+  nav { display:flex; justify-content:center; gap:40px; padding:18px 20px; background:#fff; border-bottom:2px solid var(--navy); position:sticky; top:0; z-index:5; position:sticky; }
+  nav::before { content:""; position:absolute; left:20%; right:20%; top:50%; border-top:4px dashed var(--sea); transform:translateY(-50%); z-index:0; }
+  nav button { position:relative; z-index:1; border:none; background:transparent; color:var(--navy); padding:6px 12px; cursor:pointer; font-size:1rem; font-weight:600; font-family:inherit; }
+  nav button::before { content:""; display:block; width:18px; height:18px; border-radius:50%; background:#fff; border:4px solid var(--navy); margin:0 auto 6px; }
+  nav button.active { color:var(--accent); }
+  nav button.active::before { background:var(--accent); border-color:var(--accent); box-shadow:0 0 0 4px rgba(200,48,47,.25); }
+  main { max-width:960px; margin:0 auto; padding:20px; }
+  section { display:none; background:var(--card); border-radius:14px; padding:24px; box-shadow:0 6px 18px rgba(29,59,92,.12); border-top:6px solid var(--accent); }
+  section.active { display:block; }
+  section h2 { margin-top:0; color:var(--navy); border-bottom:1px solid var(--sea); padding-bottom:6px; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0; align-items:center; }
+  .controls label { font-size:.9rem; color:var(--muted); }
+  select { padding:6px 10px; border-radius:6px; border:1px solid var(--sea); background:#fff; font-size:.95rem; }
+  .chart-box { position:relative; height:380px; width:100%; }
+  .note { font-size:.9rem; color:var(--muted); margin-top:14px; border-left:4px solid var(--sea); padding-left:10px; }
+  footer { text-align:center; color:var(--muted); font-size:.85rem; padding:24px; margin-top:20px; }
+  @media (max-width:600px) { .chart-box { height:300px; } header h1 { font-size:1.4rem; } }
+  .bubble { position:relative; margin:0 0 22px; padding:12px 16px; background:var(--navy); color:#fff; border-radius:14px; font-size:.95rem; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  .bubble::after { content:""; position:absolute; bottom:-10px; left:36px; border-width:10px 10px 0; border-style:solid; border-color:var(--navy) transparent transparent; }
+  .bubble[hidden] { display:none; }
+  .pole { padding:8px 10px; border-radius:6px; border:1px solid var(--sea); font-size:1rem; width:150px; }
+  .przycisk { padding:8px 16px; border-radius:6px; border:none; background:var(--navy); color:#fff; font-size:1rem; cursor:pointer; }
+  .wynik-lista { list-style:none; padding:0; margin:10px 0; }
+  .wynik-lista li { padding:6px 0; border-bottom:1px dashed var(--sea); }
+  .wynik-lista strong { color:var(--navy); }
+  .bubble strong { color:#f4b860; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Turystyka w Polsce 1975–2025</h1>
+</header>
+
+<nav>
+  <button class="active" data-tab="turysci">Turyści w czasie</button>
+  <button data-tab="obiekty">Baza noclegowa</button>
+  <button data-tab="przyjazdy">Przyjazdy cudzoziemców</button>
+  <button data-tab="szukaj">Wyszukaj rok</button>
+</nav>
+
+<main>
+
+  <!-- ZAKŁADKA 1: turyści -->
+  <section id="turysci" class="active">
+    <h2>Turyści korzystający z obiektów noclegowych</h2>
+    <div class="controls">
+      <label for="grupa">Pokaż:</label>
+      <select id="grupa">
+        <option value="ogolem">wszystkie obiekty</option>
+        <option value="hotele">tylko hotele</option>
+      </select>
+    </div>
+    <div class="bubble" id="info-turysci" hidden></div>
+    <div class="chart-box"><canvas id="wykresTurystow"></canvas></div>
+    <p class="note">Dane GUS, w milionach osób. Lata 1975–1979 z roczników GUS z 1978 i 1980 r. (linia przerywana), od 1980 r. z tablicy GUS „Turystyka w 2025 r.".</p>
+    </section>
+
+  <!-- ZAKŁADKA 2: baza noclegowa -->
+  <section id="obiekty">
+    <h2>Baza noclegowa: ośrodki wczasowe kontra hotele</h2>
+    <p>Liczba obiektów turystycznych w Polsce na koniec lipca każdego roku.</p>
+    <div class="bubble" id="info-obiekty" hidden></div>
+    <div class="chart-box"><canvas id="wykresObiektow"></canvas></div>
+    <p class="note">Dane GUS, tablica I („Turystyka w 2025 r."), stan na 31 VII, lata 1980–2024.</p>
+    </section>
+
+  <!-- ZAKŁADKA 3: przyjazdy -->
+  <section id="przyjazdy">
+    <h2>Przyjazdy cudzoziemców do Polski</h2>
+    <h3>Przyjazdy cudzoziemców, 1980–2019</h3>
+    <div class="bubble" id="info-przyjazdy" hidden></div>
+    <div class="chart-box"><canvas id="wykresPrzyjazdow"></canvas></div>
+    <p class="note">Mln przyjazdów. 1980–1994: GUS, Rocznik Statystyczny 1995 (tabl. 9 i 10, dane Straży Granicznej). 1995–2019: Bank Światowy.</p>
+    <h3>Zagraniczni turyści wg GUS, 1975–1979</h3>
+    <div class="bubble" id="info-gus" hidden></div>
+    <div class="chart-box" style="height:260px"><canvas id="wykresPrzyjazdowGUS"></canvas></div>
+    <p class="note">Dane z roczników GUS z 1978 i 1980 roku (tabl. 12), w milionach osób.</p>
+    <p class="note"><strong>Komentarz:</strong> wykresy mierzą różne rzeczy. Dane GUS z lat 1975–1979 liczą zagranicznych turystów, czyli osoby, które zostały tu co najmniej jedną noc. Dane od 1980 roku liczą wszystkich cudzoziemców, którzy przekroczyli granicę. Dlatego między 1979 a 1980 rokiem jest przerwa w definicji.</p>
+  </section>
+
+  <!-- ZAKŁADKA 4: wyszukiwarka roku -->
+  <section id="szukaj">
+    <h2>Wyszukaj rok</h2>
+    <p>Wpisz rok, a zobaczysz, jakie były wartości i co je tłumaczy.</p>
+    <div class="controls">
+      <input type="number" id="rokSzukaj" min="1975" max="2025" placeholder="np. 1990" class="pole">
+      <button id="szukajBtn" class="przycisk">Pokaż</button>
+    </div>
+    <div id="wynikRoku"></div>
+    <p class="note">Dane od 1975 do 1979 pochodzą z roczników GUS, od 1980 z tablic GUS i Banku Światowego. Nie każdy rok ma wszystkie wartości.</p>
+  </section>
+
+</main>
+
+<footer>
+  Źródła: GUS „Turystyka w 2025 r.” (publikacja z 30.06.2026), GUS Rocznik Statystyczny 1978 i 1980 (lata 1975–1979), Bank Światowy (dane pobrane 29.11.2026).
+</footer>
+
+<script>
+// ===== DANE =====
+// Wartości przepisane z plików CSV w data/przetworzone (GUS: w tysiącach, tu przeliczone na mln).
+
+const lataGUS = [1975,1976,1977,1978,1979,1980,1985,1990,2000,2005,2010,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025];
+
+const turystyka = {
+  // 1975-1979: rocznik GUS (korzystajacy z noclegow); 1980+: tablica GUS 2025 (turysci)
+  ogolem: [12.61,12.81,12.63,12.79,12.96,14.16,13.24,10.11,14.56,16.60,20.46,26.94,30.11,31.99,33.90,35.67,17.88,22.20,34.25,36.24,38.84,42.74],
+  hotele: [5.21,5.55,5.62,5.67,5.25,5.13,4.99,3.92,6.39,8.69,11.74,17.49,19.62,20.92,22.08,23.51,11.13,14.36,23.78,25.26,26.31,28.21]
+};
+
+// Obiekty noclegowe (sztuki) - dane do 2024 r.
+const lataObiekty = [1980,1985,1990,2000,2005,2010,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024];
+const osrodkiWczasowe = [4599,4355,4238,2079,1391,1154,1027,1086,1129,1109,1095,1020,947,918,907,893];
+const hotele = [447,459,499,924,1231,1796,2316,2463,2540,2592,2635,2498,2521,2569,2581,2583];
+
+// Przyjazdy cudzoziemców wg Banku Światowego (mln), 1995-2019
+const latyWB = [1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019];
+const przyjazdy = [82.24,87.44,87.82,88.59,89.12,84.52,61.43,50.74,52.13,61.92,64.61,65.12,66.21,59.94,53.84,58.34,60.75,67.39,72.31,73.75,77.74,80.48,83.80,85.95,88.52];
+
+const KOMENTARZE = {"wykresTurystow": {"1975": "początek zakresu tego raportu. W PRL dominowały wczasy zakładowe i ośrodki wczasowe.", "1985": "przed przemianami ustrojowymi liczba turystów była już wyraźnie niższa niż w 1980 r. (13,2 mln wobec 14,2 mln).", "1990": "spadek o ponad 3 mln osób w porównaniu z 1985 r. Po 1989 roku część zakładowych ośrodków wczasowych przestała działać.", "2000": "lata 90. to rozwój prywatnych pensjonatów i hoteli, a liczba turystów znów rośnie.", "2005": "rok po wejściu Polski do Unii Europejskiej (2004). Otwarcie rynku i tanie połączenia przyciągały więcej gości.", "2010": "liczba turystów przekroczyła 20 mln, czyli ponad dwa razy więcej niż w 1990 r.", "2015": "wzrost o ponad 10 mln w porównaniu z 2005 r.", "2020": "pandemia COVID-19: liczba turystów spadła prawie o połowę, z 35,7 mln w 2019 r. do 17,9 mln w 2020 r.", "2021": "odbicie po pandemii, ale liczba turystów jest nadal poniżej poziomu z 2019 r.", "2022": "pierwszy pełny rok po pandemii: 34,3 mln turystów, prawie tyle co w 2019 r.", "2025": "najwyższa wartość w całej serii: 42,7 mln osób."}, "wykresObiektow": {"1980": "ośrodki wczasowe, w tym zakładowe, to 4599 obiektów, a hoteli jest 447.", "1990": "ośrodków wczasowych jest nadal dużo (4238), ale hoteli już 499.", "2000": "po 1989 roku część ośrodków wczasowych została zamknięta lub przekształcona, a hoteli jest już 924.", "2010": "hotele (1796) po raz pierwszy wyprzedzają ośrodki wczasowe (1154) w tym zestawieniu.", "2024": "w 2024 roku jest 2583 hoteli i 893 ośrodki wczasowe."}, "wykresPrzyjazdow": {"1990": "otwarcie granic po 1989 roku: przyjazdy wzrosły z 7 mln w 1980 r. do 18 mln w 1990 r.", "1991": "skokowy wzrost do 36,8 mln (dane szacunkowe).", "2001": "spadek o ponad 23 mln w porównaniu z 2000 r. Przyczyn jest kilka, m.in. zmiany w ruchu granicznym przed wejściem do strefy Schengen. Warto to sprawdzić w przypisach.", "2004": "wejście do Unii Europejskiej: przyjazdy wzrosły z 52 mln w 2003 r. do 62 mln w 2004 r.", "2008": "kryzys finansowy: spadek o ponad 6 mln w ciągu roku.", "2012": "Euro 2012: wzrost o ponad 6 mln w porównaniu z 2011 r.", "2019": "ostatni rok przed pandemią: 88,5 mln przyjazdów."}, "wykresPrzyjazdowGUS": {"1975": "9,3 mln zagranicznych turystów w ciągu roku (dane z rocznika 1978).", "1976": "lekki wzrost o około 0,3 mln w porównaniu z 1975 r., a potem kolejny wzrost do szczytu w 1978 r.", "1977": "wzrost do 10,5 mln.", "1978": "szczyt w tej serii: 10,7 mln.", "1979": "spadek do 9,1 mln."}};
+const INFO_ID = {"wykresTurystow": "info-turysci", "wykresObiektow": "info-obiekty", "wykresPrzyjazdow": "info-przyjazdy", "wykresPrzyjazdowGUS": "info-gus"};
+function maKomentarz(canvasId, rok) {
+  return !!(KOMENTARZE[canvasId] && KOMENTARZE[canvasId][rok]);
+}
+function pokazCiekawostke(canvasId, rok) {
+  const el = document.getElementById(INFO_ID[canvasId]);
+  if (!maKomentarz(canvasId, rok)) { el.hidden = true; return; }
+  el.innerHTML = '<strong>' + rok + ':</strong> ' + KOMENTARZE[canvasId][rok];
+  el.hidden = false;
+}
+// wyróżnienie punktów z ciekawostką (gwiazdka, złoty kolor)
+function stylujPunkty(chart) {
+  const id = chart.canvas.id;
+  chart.data.datasets.forEach(ds => {
+    if (chart.config.type === 'line') {
+      const ma = ds.data.map(p => maKomentarz(id, p.x));
+      ds.pointStyle = ma.map(m => m ? 'star' : 'circle');
+      ds.pointRadius = ma.map(m => m ? 9 : 3);
+      ds.pointBackgroundColor = ma.map(m => m ? '#f4b860' : ds.borderColor);
+      ds.pointBorderColor = ma.map(m => m ? '#1d3b5c' : ds.borderColor);
+    } else {
+      const base = ds.backgroundColor;
+      ds.backgroundColor = chart.data.labels.map(l => maKomentarz(id, l) ? '#f4b860' : base);
+    }
+  });
+  chart.update('none');
+}
+
+// ===== WYKRESY =====
+// Oś X jest liczbowa (nie kategorie), więc odstępy między latami są proporcjonalne.
+const wspolneOpcje = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { display: true } },
+  interaction: { mode: 'nearest', intersect: false },
+  onClick: (evt, els, chart) => {
+    if (!els.length) return;
+    const el = els[0];
+    const pt = chart.data.datasets[el.datasetIndex].data[el.index];
+    const rok = (typeof pt === 'object') ? pt.x : chart.data.labels[el.index];
+    pokazCiekawostke(chart.canvas.id, rok);
+  }
+};
+
+function punkty(lata, wartosci) {
+  return lata.map((r, i) => ({ x: r, y: wartosci[i] }));
+}
+
+function osX() {
+  return { type: 'linear', ticks: { stepSize: 5, callback: v => String(v) }, title: { display: true, text: 'rok' } };
+}
+
+// Wykres 1: turyści
+const ctxTur = document.getElementById('wykresTurystow');
+const wykresTur = new Chart(ctxTur, {
+  type: 'line',
+  data: { datasets: [{
+    label: 'turyści (mln)',
+    data: punkty(lataGUS, turystyka.ogolem),
+    borderColor: '#1d3b5c', backgroundColor: 'rgba(29,59,92,.15)', fill: true, tension: .2,
+    // linia przerywana dla lat 1975-1979 (inne roczniki GUS)
+    segment: { borderDash: ctx => ctx.p0.parsed.x < 1980 ? [6, 4] : undefined }
+  }]},
+  options: { ...wspolneOpcje, scales: {
+    x: osX(),
+    y: { min: 0, title: { display: true, text: 'mln osób' } }
+  }}
+});
+
+// Przełącznik: wszystkie obiekty / tylko hotele
+document.getElementById('grupa').addEventListener('change', e => {
+  const wybor = e.target.value;
+  wykresTur.data.datasets[0].data = punkty(lataGUS, turystyka[wybor]);
+  wykresTur.data.datasets[0].label = wybor === 'hotele' ? 'turyści w hotelach (mln)' : 'turyści ogółem (mln)';
+  wykresTur.update();
+});
+
+// Wykres 2: obiekty
+new Chart(document.getElementById('wykresObiektow'), {
+  type: 'line',
+  data: { datasets: [
+    { label: 'ośrodki wczasowe', data: punkty(lataObiekty, osrodkiWczasowe), borderColor: '#c8302f', backgroundColor: '#c8302f', tension: .2 },
+    { label: 'hotele', data: punkty(lataObiekty, hotele), borderColor: '#3a8fb7', backgroundColor: '#3a8fb7', tension: .2 }
+  ]},
+  options: { ...wspolneOpcje, scales: {
+    x: osX(),
+    y: { min: 0, title: { display: true, text: 'liczba obiektów' } }
+  }}
+});
+
+// Wykres 3: przyjazdy cudzoziemców
+const przyjazdyDoSieci = [
+  [1980,7.03],[1990,18.21],[1991,36.85],[1992,49.02],[1993,60.95],[1994,74.25]
+].concat(latyWB.map((r,i)=>[r,przyjazdy[i]]));
+new Chart(document.getElementById('wykresPrzyjazdow'), {
+  type: 'line',
+  data: { datasets: [{
+    label: 'przyjazdy cudzoziemców (mln)',
+    data: przyjazdyDoSieci.map(([x,y]) => ({x, y})),
+    borderColor: '#1d3b5c', backgroundColor: 'rgba(29,59,92,.15)', fill: true, tension: .2
+  }]},
+  options: { ...wspolneOpcje, scales: {
+    x: osX(),
+    y: { min: 0, title: { display: true, text: 'mln przyjazdów' } }
+  }}
+});
+
+// Wykres 4: przyjazdy wg GUS (zagraniczny ruch turystyczny), 1975-1979, mln
+new Chart(document.getElementById('wykresPrzyjazdowGUS'), {
+  type: 'bar',
+  data: { labels: [1975,1976,1977,1978,1979], datasets: [{
+    label: 'zagraniczni turyści wg GUS (mln)',
+    data: [9.32, 9.63, 10.55, 10.70, 9.13],
+    backgroundColor: 'rgba(29,59,92,.85)'
+  }]},
+  options: { ...wspolneOpcje, scales: {
+    x: { title: { display: true, text: 'rok' } },
+    y: { min: 0, title: { display: true, text: 'mln osób' } }
+  }}
+});
+
+['wykresTurystow','wykresObiektow','wykresPrzyjazdow','wykresPrzyjazdowGUS'].forEach(id => stylujPunkty(Chart.getChart(id)));
+
+// ===== WYSZUKIWARKA ROKU =====
+const GUS_ZAGR = {1975:9.32,1976:9.63,1977:10.55,1978:10.70,1979:9.13};
+const NAZWY_WYKRESOW = {wykresTurystow:'Turyści', wykresObiektow:'Baza noclegowa', wykresPrzyjazdow:'Przyjazdy cudzoziemców', wykresPrzyjazdowGUS:'Zagraniczni turyści (GUS)'};
+function fmt(x, jednostka) { return x.toLocaleString('pl-PL', {maximumFractionDigits: 2}) + ' ' + jednostka; }
+function podsumowanieRoku(rokTekst) {
+  const rok = Number(rokTekst);
+  const wynik = document.getElementById('wynikRoku');
+  if (!rok || rok < 1975 || rok > 2025) {
+    wynik.innerHTML = '<p>Wpisz rok od 1975 do 2025.</p>';
+    return;
+  }
+  const linie = [];
+  const i = lataGUS.indexOf(rok);
+  if (i >= 0) {
+    linie.push(['Turyści ogółem', fmt(turystyka.ogolem[i], 'mln')]);
+    linie.push(['Turyści w hotelach', fmt(turystyka.hotele[i], 'mln')]);
+  }
+  const j = lataObiekty.indexOf(rok);
+  if (j >= 0) {
+    linie.push(['Hotele', osrodkiHotele(j)]);
+    linie.push(['Ośrodki wczasowe', fmt(osrodkiWczasowe[j], 'obiektów')]);
+  }
+  const para = przyjazdyDoSieci.find(p => p[0] === rok);
+  if (para) linie.push(['Przyjazdy cudzoziemców', fmt(para[1], 'mln')]);
+  if (GUS_ZAGR[rok]) linie.push(['Zagraniczni turyści wg GUS', fmt(GUS_ZAGR[rok], 'mln')]);
+
+  if (!linie.length) {
+    wynik.innerHTML = '<p>Brak danych dla tego roku. Dane mają przerwy, więc spróbuj innego roku.</p>';
+    return;
+  }
+  const lista = linie.map(([nazwa, wartosc]) => '<li><strong>' + nazwa + ':</strong> ' + wartosc + '</li>').join('');
+  const komentarze = Object.keys(NAZWY_WYKRESOW)
+    .filter(id => maKomentarz(id, rok))
+    .map(id => '<div class="bubble" style="margin-top:12px"><strong>' + NAZWY_WYKRESOW[id] + ':</strong> ' + KOMENTARZE[id][rok] + '</div>')
+    .join('');
+  wynik.innerHTML = '<h3>Rok ' + rok + '</h3><ul class="wynik-lista">' + lista + '</ul>' +
+    komentarze;
+}
+function osrodkiHotele(j) {
+  return fmt(hotele[j], 'obiektów (hotele)');
+}
+document.getElementById('szukajBtn').addEventListener('click', () => {
+  podsumowanieRoku(document.getElementById('rokSzukaj').value);
+});
+document.getElementById('rokSzukaj').addEventListener('keydown', e => {
+  if (e.key === 'Enter') podsumowanieRoku(e.target.value);
+});
+
+// ===== ZAKŁADKI =====
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    // Chart.js liczy rozmiar przy widocznym elemencie, więc po przełączeniu odświeżamy wykresy.
+    window.dispatchEvent(new Event('resize'));
+  });
+});
+</script>
+</body>
+</html>
